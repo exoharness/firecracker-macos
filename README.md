@@ -168,3 +168,9 @@ test/run.sh snapshot        # runs the tests whose name contains "snapshot"
 
 Set `RELEASE` in `upstream.env`, merge it, and push the tag `v<RELEASE>`. GitHub builds the archive and
 publishes it with its SHA-256.
+
+## Contributors
+
+<a href="https://github.com/exoharness/firecracker-macos/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=exoharness/firecracker-macos" alt="Contributors to this project">
+</a>
