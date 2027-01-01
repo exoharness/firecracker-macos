@@ -398,8 +398,13 @@ impl VcpuFd {
         err(libc::ENXIO)
     }
 
-    /// Returns whether the vCPU is powered on.
+    /// Returns whether the vCPU is powered on. For one that runs already, this also reads its
+    /// interrupt controller registers, which KVM lets any thread do later. Firecracker asks for the
+    /// power state first whenever it saves a vCPU, but lists the registers only before a restore.
     pub fn get_mp_state(&self) -> Result<kvm_mp_state> {
+        if self.shared.id().is_some() {
+            self.read_gic_regs()?;
+        }
         let mp_state = match *self.shared.power.lock().unwrap() {
             Power::Off => KVM_MP_STATE_STOPPED,
             Power::Starting { .. } | Power::On => KVM_MP_STATE_RUNNABLE,
@@ -417,13 +422,11 @@ impl VcpuFd {
         Ok(())
     }
 
-    /// Lists the registers that make up the state of the vCPU. For one that runs already, this
-    /// also reads its interrupt controller registers, which KVM lets any thread do later.
+    /// Lists the registers that make up the state of the vCPU.
     pub fn get_reg_list(&self, reg_list: &mut RegList) -> Result<()> {
         let ids: Vec<u64> = match self.shared.id() {
             None => self.shared.waiting.lock().unwrap().keys().copied().collect(),
             Some(_) => {
-                self.read_gic_regs()?;
                 let system = SYS_REGS.iter().copied().chain(debug_regs());
                 core_reg_ids()
                     .chain(system.map(sys_reg_id))

@@ -100,6 +100,34 @@ class FirecrackerTest(unittest.TestCase):
     def test_snapshot_chain_with_4_vcpus(self):
         self.snapshot_chain(4, 5)
 
+    def test_interrupt_state_after_a_restore(self):
+        """A snapshot of a restored VM has the interrupt state of that moment, not of its first snapshot."""
+        with Vm() as vm:
+            vm.config(args="exo_allow_guest_root=1").boot()
+
+            def turn_cpu1(value):
+                vm.run(f"root-bash -pc 'echo {value} > /sys/devices/system/cpu/cpu1/online'")
+
+            def restart():
+                vm.pause()
+                vm.snapshot()
+                vm.stop()
+                vm.spawn()
+                vm.load()
+
+            def signals():
+                """How many interrupts CPU 1 got from other CPUs."""
+                return int(vm.run("awk '/^IPI/ {sum += $3} END {print sum}' /proc/interrupts"))
+
+            # A CPU that is off does not take interrupts.
+            turn_cpu1(0)
+            restart()
+            turn_cpu1(1)
+            restart()
+            before = signals()
+            vm.run("for i in $(seq 50); do taskset -c 1 sleep 0.001; done")
+            self.assertGreater(signals(), before)
+
     def test_snapshot_forks(self):
         """One snapshot starts several VMs, each with its own memory and disks."""
         with Vm() as vm:
