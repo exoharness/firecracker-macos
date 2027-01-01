@@ -171,6 +171,5 @@ publishes it with its SHA-256.
 
 ## Contributors
 
-<a href="https://github.com/exoharness/firecracker-macos/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=exoharness/firecracker-macos" alt="Contributors to this project">
-</a>
+<a href="https://github.com/ankrgyl"><img src="https://avatars.githubusercontent.com/u/565363?s=128" width="64" height="64" alt="ankrgyl"></a>
+<a href="https://github.com/abshkbh"><img src="https://avatars.githubusercontent.com/u/1344384?s=128" width="64" height="64" alt="abshkbh"></a>
