@@ -27,7 +27,7 @@ It applies the firewall rules and passes the guest's traffic to ordinary macOS s
 You need a Mac with Apple Silicon and macOS 15 or newer.
 
 ```sh
-version=1.19.0-2
+version=1.19.0-3
 name=firecracker-macos-v$version-aarch64
 url=https://github.com/exoharness/firecracker-macos/releases/download/v$version
 
